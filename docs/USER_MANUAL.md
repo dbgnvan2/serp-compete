@@ -788,7 +788,7 @@ Script automatically:
 
 ```bash
 cd /Users/davemini2/ProjectsLocal/serp-compete
-cp ../serp-discover/output/competitor_handoff_*.json ./
+cp "../serp-discover/SERP Reports/"competitor_handoff_*.json ./
 cd Serp-compete
 PYTHONPATH=. python3 src/main.py
 ```

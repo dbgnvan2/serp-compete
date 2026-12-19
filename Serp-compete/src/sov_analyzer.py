@@ -43,7 +43,7 @@ def find_av_export(project_root: str, config: Dict[str, Any]) -> Optional[str]:
 
     Precedence: explicit `sov.export_path`; else auto-discover
     `ai_visibility_export_*.json` in the repo root and in a sibling
-    `serp-discover/output/`, choosing the newest export whose `data_available` is
+    `serp-discover/SERP Reports/` (its `files.reports_dir`), choosing the newest export whose `data_available` is
     true by its in-file `source_run_ts` (falling back to the newest file).
     """
     sov_cfg = config.get("sov", {}) or {}
@@ -52,7 +52,7 @@ def find_av_export(project_root: str, config: Dict[str, Any]) -> Optional[str]:
         return explicit
     candidates = glob.glob(os.path.join(project_root, "ai_visibility_export_*.json"))
     candidates += glob.glob(os.path.join(
-        project_root, "..", "serp-discover", "output", "ai_visibility_export_*.json"))
+        project_root, "..", "serp-discover", "SERP Reports", "ai_visibility_export_*.json"))
     if not candidates:
         return None
     available: List[tuple] = []

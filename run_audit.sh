@@ -6,7 +6,7 @@ set -e
 
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 SERP_COMPETE_DIR="$SCRIPT_DIR/Serp-compete"
-HANDOFF_SOURCE="$SCRIPT_DIR/../serp-discover/output"
+HANDOFF_SOURCE="$SCRIPT_DIR/../serp-discover/SERP Reports"
 
 echo "🛡️ Living Systems: Serp-Compete Audit Runner"
 echo "---"

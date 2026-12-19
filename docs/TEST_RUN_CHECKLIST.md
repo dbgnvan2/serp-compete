@@ -14,7 +14,7 @@ Outputs: `strategic_briefing_run_N.md` + `audit_results_run_N.xlsx`, in
 - [ ] **GSC OAuth valid** — the pre-flight check passes (it hard-fails the CLI otherwise).
 - [ ] **DataForSEO + Moz creds** set in `.env` (`DATAFORSEO_LOGIN/PASSWORD`, `MOZ_TOKEN`).
 - [ ] **AV export present for C1 (optional):** an `ai_visibility_export_*.json` sits in the
-  repo root or `../serp-discover/output/`. If absent, AI Share-of-Voice will *skip* (expected,
+  repo root or `../serp-discover/SERP Reports/`. If absent, AI Share-of-Voice will *skip* (expected,
   not an error) — to test it, run serp-discover's `export_ai_visibility.py` first.
 
 ## 1b. Moz — CONFIRM THE ENDPOINT AND THE RESPONSE KEY (C-C-04, still open)
