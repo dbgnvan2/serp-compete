@@ -40,6 +40,45 @@ from typing import Any, Dict
 PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SHARED_CONFIG_PATH = os.path.join(PROJECT_ROOT, "shared_config.json")
 
+#: Tool 1 (serp-discover), checked out beside this repo.
+DISCOVER_ROOT = os.path.abspath(os.path.join(PROJECT_ROOT, "..", "serp-discover"))
+#: serp-discover's own default for `files.reports_dir`.
+DEFAULT_DISCOVER_REPORTS_DIR = "SERP Reports"
+
+
+def discover_reports_dir(discover_root: str = None) -> str:
+    """The folder serp-discover writes its reports, handoff and AI-visibility
+    export to: `files.reports_dir` in its `config.yml`, resolved against its
+    repo root as serp-discover resolves it.
+
+    Read here so a rename in serp-discover is followed rather than leaving
+    this tool reading stale files from the old folder. This repo has no YAML
+    library, and the key is one scalar line under the top-level `files:`
+    block, so it is read line by line; anything else in that file is not
+    parsed. A missing file, block or key gives serp-discover's default.
+    """
+    root = discover_root or DISCOVER_ROOT
+    value = None
+    try:
+        with open(os.path.join(root, "config.yml"), "r", encoding="utf-8") as f:
+            in_files = False
+            for line in f:
+                stripped = line.strip()
+                if not stripped or stripped.startswith("#"):
+                    continue
+                if not line[0].isspace():
+                    in_files = stripped.split("#", 1)[0].strip() == "files:"
+                    continue
+                if in_files and stripped.startswith("reports_dir:"):
+                    raw = stripped[len("reports_dir:"):]
+                    raw = raw.split(" #", 1)[0].strip().strip("'\"")
+                    value = raw or None
+                    break
+    except OSError:
+        value = None
+    folder = os.path.expanduser(value or DEFAULT_DISCOVER_REPORTS_DIR)
+    return folder if os.path.isabs(folder) else os.path.normpath(os.path.join(root, folder))
+
 
 def load_config(path: str = None) -> Dict[str, Any]:
     """The parsed config, or `{}` when the file is absent.

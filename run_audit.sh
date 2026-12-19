@@ -6,7 +6,9 @@ set -e
 
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 SERP_COMPETE_DIR="$SCRIPT_DIR/Serp-compete"
-HANDOFF_SOURCE="$SCRIPT_DIR/../serp-discover/SERP Reports"
+# serp-discover's reports folder (its files.reports_dir), read the same way
+# the orchestrator reads it.
+HANDOFF_SOURCE="$(cd "$SERP_COMPETE_DIR" && python3 -c 'from src import config_io; print(config_io.discover_reports_dir())')"
 
 echo "🛡️ Living Systems: Serp-Compete Audit Runner"
 echo "---"

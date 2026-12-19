@@ -37,7 +37,7 @@ SHARED_CONFIG_PATH = config_io.SHARED_CONFIG_PATH
 
 shared_config = load_config()
 default_handoff_dir = shared_config.get("orchestrator", {}).get("handoff_source_dir",
-                                                                  os.path.join(ST_ROOT, "..", "serp-discover", "SERP Reports"))
+                                                                  config_io.discover_reports_dir())
 default_reports_dir = shared_config.get("orchestrator", {}).get("reports_dir",
                                                                  SERP_COMPETE_DIR)
 

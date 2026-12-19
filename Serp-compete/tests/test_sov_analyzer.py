@@ -6,6 +6,7 @@ export, no re-probe), SC-3.4 (per-competitor sentiment uses only that competitor
 rows), the data_available guard, the export selection contract, and DB persistence.
 """
 import json
+import os
 
 import pytest
 
@@ -112,6 +113,21 @@ def test_find_av_export_prefers_data_available_over_stub(tmp_path):
 
 def test_find_av_export_none_when_absent(tmp_path):
     assert find_av_export(str(tmp_path), {}) is None
+
+
+def test_find_av_export_follows_discovers_reports_dir(tmp_path):
+    """A folder renamed in serp-discover's config.yml is followed, so an
+    export left in the old folder is not read as the current one."""
+    compete, discover = tmp_path / "serp-compete", tmp_path / "serp-discover"
+    compete.mkdir()
+    (discover / "Renamed").mkdir(parents=True)
+    (discover / "SERP Reports").mkdir()
+    (discover / "config.yml").write_text("files:\n  reports_dir: Renamed\n")
+    (discover / "SERP Reports" / "ai_visibility_export_x_202601010000.json").write_text(
+        json.dumps({"data_available": True, "source_run_ts": "2026-01-01T00:00:00Z"}))
+    current = discover / "Renamed" / "ai_visibility_export_x_202512010000.json"
+    current.write_text(json.dumps({"data_available": True, "source_run_ts": "2025-12-01T00:00:00Z"}))
+    assert os.path.normpath(find_av_export(str(compete), {})) == str(current)
 
 
 # ── DB persistence ────────────────────────────────────────────────────────────

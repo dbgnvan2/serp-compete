@@ -302,3 +302,22 @@ class TestTheOrchestratorCanActuallyImportThis(unittest.TestCase):
                     names.update(alias.name for alias in inner.names)
         self.assertIn("load_config", names)
         self.assertIn("set_orchestrator_setting", names)
+
+
+class TestDiscoverReportsDir:
+    """serp-compete follows serp-discover's `files.reports_dir`."""
+
+    def test_reads_the_key_under_files_and_resolves_against_discover(self, tmp_path):
+        (tmp_path / "config.yml").write_text(
+            "serpapi:\n  reports_dir: wrong\nfiles:\n  # where reports go\n"
+            "  reports_dir: \"Client Reports\"  # a comment\n  input_csv: k.csv\n")
+        assert config_io.discover_reports_dir(str(tmp_path)) == str(tmp_path / "Client Reports")
+
+    def test_absolute_value_is_kept(self, tmp_path):
+        (tmp_path / "config.yml").write_text(f"files:\n  reports_dir: {tmp_path / 'abs'}\n")
+        assert config_io.discover_reports_dir(str(tmp_path)) == str(tmp_path / "abs")
+
+    def test_missing_file_or_key_gives_the_discover_default(self, tmp_path):
+        assert config_io.discover_reports_dir(str(tmp_path)) == str(tmp_path / "SERP Reports")
+        (tmp_path / "config.yml").write_text("files:\n  input_csv: k.csv\nreports_dir: x\n")
+        assert config_io.discover_reports_dir(str(tmp_path)) == str(tmp_path / "SERP Reports")
